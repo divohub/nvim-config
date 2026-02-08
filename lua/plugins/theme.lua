@@ -1,0 +1,1 @@
+/home/divo/.config/omarchy/current/theme/neovim.lua

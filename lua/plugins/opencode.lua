@@ -21,9 +21,9 @@ return {
 
     -- Умный запрос: берет выделение или слово под курсором и отправляет в opencode
     local function ask_opencode()
-      -- Мы вызываем get_port(false), чтобы плагин НЕ пытался запускать сервер,
+      -- Мы вызываем get(false), чтобы плагин НЕ пытался запускать сервер,
       -- если он не найден. Вместо этого мы получим ошибку или статус.
-      require("opencode.cli.server").get_port(false):next(function()
+      require("opencode.cli.server").get(false):next(function()
         opencode.ask("@this: ", { submit = true })
       end):catch(function()
         vim.notify("opencode не запущен! Запустите 'opencode --port' в терминале.", vim.log.levels.ERROR)

@@ -4,5 +4,9 @@
 vim.opt.relativenumber = false
 vim.opt.clipboard = "unnamedplus"
 
+-- Настройка проверки орфографии (английский и русский)
+vim.opt.spell = true
+vim.opt.spelllang = { "en", "ru" }
+
 vim.opt.langmap =
   "ФИСВУАПРШОЛДЬТЩЗЙКЫЕГМЦЧНЯ;ABCDEFGHIJKLMNOPQRSTUVWXYZ,фисвуапршолдьтщзйкыегмцчня;abcdefghijklmnopqrstuvwxyz"

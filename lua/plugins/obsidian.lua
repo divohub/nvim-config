@@ -34,28 +34,29 @@ return {
     { "<leader>ot", "<cmd>ObsidianTemplate<CR>", desc = "Insert Template (Obsidian)" },
     { "<leader>ob", "<cmd>ObsidianBacklinks<CR>", desc = "Show Backlinks" },
     { "<leader>oi", "<cmd>ObsidianPasteImg<CR>", desc = "Paste Image from Clipboard" },
+    { "<leader>odt", "<cmd>ObsidianToday<CR>", desc = "Open Today's Daily Note" },
     {
       "gx",
       function()
         local line = vim.api.nvim_get_current_line()
         -- Извлекаем только то, что внутри круглых или двойных квадратных скобок
         local path = line:match("%(([^%)]+)%)") or line:match("%[%[([^%|%]]+)%]%]")
-        
+
         if path then
           -- Убираем возможный восклицательный знак (для картинок) и пробелы
           path = path:gsub("^!", "")
-          
+
           local obsidian = require("obsidian")
           local client = obsidian.get_client()
           local full_path = client.dir.filename .. "/" .. path
-          
+
           -- Если такой файл существует на диске — открываем его принудительно через open
           if vim.fn.filereadable(full_path) == 1 then
-            vim.fn.jobstart({"open", full_path})
+            vim.fn.jobstart({ "open", full_path })
             return
           end
         end
-        
+
         -- Если это была не внутренняя ссылка, пробуем штатный ObsidianFollowLink
         local ok = pcall(vim.cmd, "ObsidianFollowLink")
         if not ok then
@@ -70,8 +71,6 @@ return {
     -- Required.
     "nvim-lua/plenary.nvim",
     "nvim-telescope/telescope.nvim",
-
-    -- see below for full list of optional dependencies 👇
   },
   opts = {
     workspaces = {
@@ -80,14 +79,48 @@ return {
         path = vim.fn.expand("~") .. "/Documents/obsidiane-private/",
       },
     },
-    
+
+    -- Настройка ежедневных заметок (Daily Notes)
+    daily_notes = {
+      folder = "92 - Timestamps",
+      date_format = "%Y/%m-%B/%Y-%m-%d-%A",
+      alias_format = "%B %-d, %Y",
+      default_tags = { "daily-notes" },
+      template = "Template Daily Nvim.md",
+    },
+
     -- Настройка шаблонов
     templates = {
       folder = "91 - Templates",
       date_format = "%Y-%m-%d-%A",
       time_format = "%H:%M",
-      -- Дополнительные переменные для подстановки
-      substitutions = {},
+      -- Дополнительные переменные для подстановки Templater
+      substitutions = {
+        ["tp.file.title"] = function()
+          return vim.fn.expand("%:t:r")
+        end,
+        ["tp.date.now(\"YYYY-MM-DD\")"] = function()
+          return os.date("%Y-%m-%d")
+        end,
+        ["tp.date.now(\"YYYY\", -1)"] = function()
+          return os.date("%Y", os.time() - 86400)
+        end,
+        ["tp.date.now(\"MM-MMMM\", -1)"] = function()
+          return os.date("%m-%B", os.time() - 86400)
+        end,
+        ["tp.date.now(\"YYYY-MM-DD-dddd\", -1)"] = function()
+          return os.date("%Y-%m-%d-%A", os.time() - 86400)
+        end,
+        ["tp.date.now(\"YYYY\", 1)"] = function()
+          return os.date("%Y", os.time() + 86400)
+        end,
+        ["tp.date.now(\"MM-MMMM\", 1)"] = function()
+          return os.date("%m-%B", os.time() + 86400)
+        end,
+        ["tp.date.now(\"YYYY-MM-DD-dddd\", 1)"] = function()
+          return os.date("%Y-%m-%d-%A", os.time() + 86400)
+        end,
+      },
     },
 
     -- Кастомизация ID (имени файла) для новых заметок
@@ -133,13 +166,13 @@ return {
       if target == nil then
         target = ""
       end
-      
+
       if opts.anchor then
         target = target .. "#" .. opts.anchor.header
       elseif opts.block then
         target = target .. "#^" .. opts.block.id
       end
-      
+
       if opts.label and opts.label ~= opts.id and opts.label ~= target then
         return string.format("[[%s|%s]]", target, opts.label)
       else
@@ -149,14 +182,14 @@ return {
 
     -- Функция для открытия внешних URL ссылок через gx
     follow_url_func = function(url)
-      vim.ui.open(url) 
+      vim.ui.open(url)
     end,
 
     -- Функция для открытия изображений
     follow_img_func = function(img)
       -- img — это объект obsidian.Path. .filename даст полный путь
       local path = tostring(img)
-      vim.fn.jobstart({"open", path})
+      vim.fn.jobstart({ "open", path })
     end,
 
     -- Настройка парсинга frontmatter

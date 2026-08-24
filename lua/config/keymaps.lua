@@ -38,3 +38,7 @@ vim.keymap.set("i", "<Down>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move Down" })
 vim.keymap.set("i", "<Up>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
 vim.keymap.set("v", "<Down>", ":m '>+1<cr>gv=gv", { desc = "Move Down" })
 vim.keymap.set("v", "<Up>", ":m '<-2<cr>gv=gv", { desc = "Move Up" })
+
+-- Быстрое открытие списка git-ханков в quickfix
+vim.keymap.set("n", "<leader>gq", "<cmd>GitHunks<cr>", { desc = "Git Hunks Quickfix" })
+

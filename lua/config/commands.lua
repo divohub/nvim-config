@@ -13,3 +13,20 @@ vim.api.nvim_create_user_command("Teaprc", function(opts)
   vim.fn.setqflist(list)
   vim.cmd("copen")
 end, { nargs = 1 })
+
+vim.api.nvim_create_user_command("GitHunks", function(opts)
+  local target = opts.args ~= "" and opts.args or "all"
+  local ok, gitsigns = pcall(require, "gitsigns")
+  if ok then
+    gitsigns.setqflist(target, { open = true })
+  else
+    vim.notify("gitsigns.nvim is not loaded", vim.log.levels.ERROR)
+  end
+end, {
+  nargs = "?",
+  complete = function()
+    return { "all", "attached", "0" }
+  end,
+  desc = "Open quickfix list with git hunks (all, attached, or 0)",
+})
+

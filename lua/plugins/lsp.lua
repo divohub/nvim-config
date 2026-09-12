@@ -28,12 +28,10 @@ return {
           },
           -- Отключаем конкретные диагностические сообщения через Neovim, если они всё же пролезут
           handlers = {
-            ["textDocument/publishDiagnostics"] = vim.lsp.with(
-              vim.lsp.diagnostic.on_publish_diagnostics, {
-                -- Можно фильтровать ошибки здесь, но лучше сначала через флаги выше
-                undercurl = true,
-              }
-            ),
+            ["textDocument/publishDiagnostics"] = vim.lsp.with(vim.lsp.diagnostic.on_publish_diagnostics, {
+              -- Можно фильтровать ошибки здесь, но лучше сначала через флаги выше
+              undercurl = true,
+            }),
           },
           on_attach = function(client, bufnr)
             if client.server_capabilities.inlayHintProvider then
@@ -53,6 +51,28 @@ return {
               },
               format = {
                 args = { "--line-length=80" },
+              },
+            },
+          },
+        },
+        rust_analyzer = {
+
+          settings = {
+
+            ["rust-analyzer"] = {
+              cargo = {
+                buildScripts = {
+                  enable = true,
+                },
+              },
+              procMacro = {
+                enable = true,
+              },
+              checkOnSave = {
+                command = "clippy",
+              },
+              diagnostics = {
+                disabled = { "unresolved-proc-macro" },
               },
             },
           },
